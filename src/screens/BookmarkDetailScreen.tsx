@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 
 import {
     View,
@@ -16,6 +16,8 @@ import {
 import { Feather } from '@expo/vector-icons';
 
 import type { BookmarkCardData } from '../components/bookmark/BookmarkCard';
+import ErrorState from '../components/states/ErrorState';
+import { openBookmarkFile } from '../services/bookmarkContent';
 
 import {
     colors,
@@ -37,6 +39,7 @@ const SOURCE_LABELS = {
     tiktok: 'TikTok',
     facebook: 'Facebook',
     web: 'Web',
+    device: 'Thiết bị',
 } as const;
 
 const STATUS_OPTIONS: Record<
@@ -134,6 +137,8 @@ export default function BookmarkDetailScreen({
 }: BookmarkDetailScreenProps) {
     const [imageFailed, setImageFailed] = useState(false);
     const [showMenu, setShowMenu] = useState(false);
+    const [contentError, setContentError] = useState('');
+    const contentScroll = useRef<ComponentRef<typeof ScrollView>>(null);
 
     const displayTitle =
         bookmark.alias?.trim() ||
@@ -149,23 +154,23 @@ export default function BookmarkDetailScreen({
 
     const handleOpenLink = async () => {
         try {
-            await Linking.openURL(bookmark.url);
+            setContentError('');
+            if (bookmark.file) await openBookmarkFile(bookmark.file);
+            else await Linking.openURL(bookmark.url);
 
             if (bookmark.status === 'UNREAD') {
                 onOpenSource(bookmark.id);
             }
-        } catch {
-            Alert.alert(
-                'Không thể mở nội dung',
-                'Đường dẫn không hợp lệ hoặc không thể mở trên thiết bị.'
-            );
+        } catch (error) {
+            setContentError(error instanceof Error ? error.message : 'Đường dẫn hoặc file không còn truy cập được trên thiết bị.');
+            contentScroll.current?.scrollTo({ y: 0, animated: true });
         }
     };
 
     const handleShare = async () => {
         try {
             await Share.share({
-                message: bookmark.url,
+                message: bookmark.file?.uri ?? bookmark.url,
             });
         } catch {
             Alert.alert(
@@ -246,7 +251,7 @@ export default function BookmarkDetailScreen({
                             color={colors.textPrimary}
                         />
                         <Text style={styles.menuText}>
-                            Chia sẻ liên kết
+                            Chia sẻ nội dung
                         </Text>
                     </Pressable>
 
@@ -270,10 +275,12 @@ export default function BookmarkDetailScreen({
             )}
 
             <ScrollView
+                ref={contentScroll}
                 style={styles.scroll}
                 contentContainerStyle={styles.content}
                 showsVerticalScrollIndicator={false}
             >
+                {contentError !== '' && <ErrorState title="Không thể mở nội dung" message={contentError} onRetry={() => void handleOpenLink()} />}
                 {/* Bookmark information */}
                 <View style={styles.bookmarkCard}>
                     {/* Thumbnail */}
@@ -290,14 +297,14 @@ export default function BookmarkDetailScreen({
                         ) : (
                             <View style={styles.thumbnailPlaceholder}>
                                 <Feather
-                                    name="image"
+                                    name={bookmark.file?.kind === 'DOCUMENT' ? 'file-text' : 'image'}
                                     size={38}
                                     color={colors.textSecondary}
                                 />
                             </View>
                         )}
 
-                        {bookmark.source !== 'web' && (
+                        {bookmark.source !== 'web' && bookmark.source !== 'device' && (
                             <View style={styles.playButton}>
                                 <Feather
                                     name="play"

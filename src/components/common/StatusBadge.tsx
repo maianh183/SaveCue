@@ -20,7 +20,7 @@ type StatusBadgeProps = {
     status: BookmarkStatus;
 }
 
-const STATUS_CONFIG = {
+export const STATUS_CONFIG = {
     UNREAD: {
         label: 'Chưa xem',
         backgroundColor: colors.surface,

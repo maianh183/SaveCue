@@ -10,6 +10,7 @@ import {
     View,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { getNewTagError } from '../utils/tags';
 
 import {
     colors,
@@ -50,22 +51,9 @@ export default function TagManagementScreen({
     const handleCreateTag = () => {
         const normalizedName = newTagName.trim();
 
-        if (!normalizedName) {
-            Alert.alert('Thiếu tên thẻ', 'Vui lòng nhập tên thẻ trước khi tạo.');
-            return;
-        }
-
-        if (normalizedName.length > 30) {
-            Alert.alert('Tên thẻ quá dài', 'Tên thẻ chỉ được tối đa 30 ký tự.');
-            return;
-        }
-
-        const alreadyExists = tags.some(
-            (tag) => tag.toLocaleLowerCase() === normalizedName.toLocaleLowerCase()
-        );
-
-        if (alreadyExists) {
-            Alert.alert('Thẻ đã tồn tại', 'Vui lòng chọn một tên thẻ khác.');
+        const error = getNewTagError(normalizedName, tags);
+        if (error) {
+            Alert.alert('Không thể tạo thẻ', error);
             return;
         }
 

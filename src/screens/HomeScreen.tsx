@@ -21,6 +21,9 @@ import IconButton from '../components/common/IconButton';
 import SearchBar from '../components/common/SearchBar';
 import FilterChip from '../components/common/FilterChip';
 import ConfirmDialog from '../components/common/ConfirmDialog';
+import EmptyState from '../components/states/EmptyState';
+import type { AddBookmarkInitialData, BookmarkContentType } from '../types/bookmark';
+import { getNewTagError } from '../utils/tags';
 import AddBookmarkScreen, {
     type NewBookmarkData,
 } from './AddBookmarkScreen';
@@ -48,7 +51,7 @@ type BookmarkStat = {
 };
 
 type HomeBookmark = BookmarkCardData & {
-    contentType: 'VIDEO' | 'ARTICLE';
+    contentType: BookmarkContentType;
 };
 
 type FilterType = 'SOURCE' | 'STATUS' | 'TAG';
@@ -193,6 +196,8 @@ const CONTENT_TYPES = [
     { label: 'Tất cả', value: 'ALL' },
     { label: 'Video', value: 'VIDEO' },
     { label: 'Bài viết', value: 'ARTICLE' },
+    { label: 'Ảnh', value: 'IMAGE' },
+    { label: 'Tệp / PDF', value: 'DOCUMENT' },
 ] as const;
 
 const ADVANCED_FILTERS = [
@@ -207,6 +212,7 @@ const FILTER_OPTIONS_BASE = {
         'TikTok',
         'Facebook',
         'Web',
+        'Thiết bị',
     ],
     STATUS: [
         'Chưa xem',
@@ -220,6 +226,7 @@ const SOURCE_LABELS = {
     tiktok: 'TikTok',
     facebook: 'Facebook',
     web: 'Web',
+    device: 'Thiết bị',
 } as const;
 
 const STATUS_VALUES: Record<
@@ -252,7 +259,8 @@ const NAVIGATION_TABS = [
 const TAP_THRESHOLD = 10;
 const MAX_DROPDOWN_HEIGHT = 200;
 
-export default function HomeScreen() {
+export default function HomeScreen({ initialData = null }: { initialData?: AddBookmarkInitialData | null } = {}) {
+    const [addBookmarkInitialData, setAddBookmarkInitialData] = useState(initialData);
     const [searchQuery, setSearchQuery] = useState('');
 
     const [bookmarks, setBookmarks] =
@@ -282,7 +290,7 @@ export default function HomeScreen() {
     const [sortNewest, setSortNewest] = useState(true);
 
     const [selectedType, setSelectedType] = useState<
-        'ALL' | 'VIDEO' | 'ARTICLE'
+        'ALL' | BookmarkContentType
     >('ALL');
 
     const [activeDropdown, setActiveDropdown] =
@@ -306,7 +314,7 @@ export default function HomeScreen() {
         useState<TabType>('HOME');
 
     const [isAddBookmarkVisible, setIsAddBookmarkVisible] =
-        useState(false);
+        useState(initialData !== null);
 
     const touchStartRef =
         useRef<TouchPosition | null>(null);
@@ -635,7 +643,7 @@ export default function HomeScreen() {
     };
 
     const handleAddTag = (name: string) => {
-        setTags((current) => [...current, name]);
+        setTags((current) => getNewTagError(name, current) ? current : [...current, name.trim()]);
     };
 
     const handleRenameTag = (
@@ -809,6 +817,7 @@ export default function HomeScreen() {
     };
 
     const handleAddBookmark = (bookmark: NewBookmarkData) => {
+        setSortNewest(true);
         setBookmarks(current => [
             bookmark,
             ...current,
@@ -1245,17 +1254,7 @@ export default function HomeScreen() {
                                     )
                                 )
                             ) : (
-                                <View style={styles.emptyState}>
-                                    <Feather
-                                        name="search"
-                                        size={32}
-                                        color={colors.textSecondary}
-                                    />
-
-                                    <Text style={styles.emptyText}>
-                                        Không tìm thấy Bookmark phù hợp.
-                                    </Text>
-                                </View>
+                                <EmptyState variant={bookmarks.length === 0 ? 'library' : 'results'} />
                             )}
                         </View>
 
@@ -1277,6 +1276,7 @@ export default function HomeScreen() {
                         onPress={() => {
                             closeDropdown();
                             Keyboard.dismiss();
+                            setAddBookmarkInitialData(null);
                             setIsAddBookmarkVisible(true);
                         }}
                         accessibilityRole="button"
@@ -1398,7 +1398,9 @@ export default function HomeScreen() {
             {/* Add Bookmark */}
             <AddBookmarkScreen
                 visible={isAddBookmarkVisible}
+                initialData={addBookmarkInitialData}
                 availableTags={tags}
+                onAddTag={handleAddTag}
                 onClose={() =>
                     setIsAddBookmarkVisible(false)
                 }

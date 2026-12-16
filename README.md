@@ -20,6 +20,19 @@ SaveCue provides a centralized solution for managing saved content through Andro
 
 ## Project Documentation
 
+### Add Bookmark UI (local prototype)
+
+`src/screens/AddBookmarkScreen.tsx` is the single modal for manual entry and shared content. The Home FAB opens it with `initialData={null}`. A future share receiver can pass `AddBookmarkInitialData` (`title`, `url`, `source`, `thumbnailUrl`) to the same component. `HomeScreen` also accepts this prop at mount for integration previews; there is no native share receiver yet.
+
+- URL and file content are mutually exclusive. Picking a file clears URL metadata; typing a new URL clears the selected file and its preview. Canceling the picker preserves the draft.
+- URL checks use an explicitly labeled mock metadata service, not a network request. The generated hostname title is a placeholder and can be edited. Alias remains separate from the original title.
+- Image/document selection uses the system document picker with `copyToCacheDirectory: false`. Only the original URI and file information are kept in memory. File opening checks read access, including stale document-provider metadata after deletion, and displays a retryable error if unavailable.
+- Tags share Home's global state and validation with Tag Management. Creating a tag selects it immediately; canceling the bookmark does not delete the global tag.
+- Add and Edit share `ReminderEditor` and date/time validation. Reminder editing prompts before discarding changes, but not when unchanged. Saving stores the reminder timestamp; this flow does not schedule an OS notification.
+- Bookmark/tag state is in memory and resets when the app restarts. There is no database, backend, metadata API, file import/copy, or Share Intent implementation in this flow.
+
+Validation commands: `npx tsc --noEmit` and `npx expo lint`. Android checks should cover blank/initial-data opening, URL/file replacement, tag synchronization, all statuses, date/time dialogs, keyboard/footer placement, save/filter/stat updates, and deleting the original file before opening its bookmark. Existing notification and dropdown gesture behavior should also be regression-tested.
+
 All project documentation is maintained in the [SaveCue GitHub Wiki](https://github.com/SaveCue-Team/SaveCue/wiki).
 
 | Section | Documentation |

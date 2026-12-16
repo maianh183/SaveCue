@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 
 import { Feather } from '@expo/vector-icons';
+import type { BookmarkFile, BookmarkSource } from '../../types/bookmark';
 
 import TagChip from '../common/TagChip';
 import StatusBadge, {
@@ -29,7 +30,8 @@ export type BookmarkCardData = {
     title: string | null;
     alias: string | null;
     thumbnailUrl: string | null;
-    source: 'youtube' | 'tiktok' | 'facebook' | 'web';
+    source: BookmarkSource;
+    file?: BookmarkFile;
     status: BookmarkStatus;
     remindAt: number | null;
     tags: string[];
@@ -47,6 +49,7 @@ const SOURCE_LABELS = {
     tiktok: 'TikTok',
     facebook: 'Facebook',
     web: 'Web',
+    device: 'Thiết bị',
 } as const;
 
 function formatDate(value: number | string) {
@@ -148,7 +151,7 @@ export default function BookmarkCard({
                 ) : (
                     <View style={styles.thumbnailPlaceholder}>
                         <Feather
-                            name="image"
+                            name={bookmark.file?.kind === 'DOCUMENT' ? 'file-text' : 'image'}
                             size={24}
                             color={colors.textSecondary}
                         />

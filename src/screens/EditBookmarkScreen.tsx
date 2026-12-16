@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import {
     View,
@@ -11,14 +11,11 @@ import {
     Image,
     Keyboard,
     Modal,
-    Platform,
-    KeyboardAvoidingView,
     BackHandler,
 } from 'react-native';
 
-import DateTimePicker, {
-    type DateTimePickerEvent,
-} from '@react-native-community/datetimepicker';
+import ReminderEditor from '../components/bookmark/ReminderEditor';
+import { formatDate, formatTime, parseReminder } from '../utils/reminder';
 
 import { Feather } from '@expo/vector-icons';
 
@@ -71,125 +68,6 @@ const STATUS_OPTIONS = [
     },
 ] as const;
 
-function formatDate(timestamp: number) {
-    const date = new Date(timestamp);
-
-    if (Number.isNaN(date.getTime())) return '';
-
-    const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-
-    return `${day}/${month}/${date.getFullYear()}`;
-}
-
-function formatTime(timestamp: number) {
-    const date = new Date(timestamp);
-
-    if (Number.isNaN(date.getTime())) return '';
-
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-
-    return `${hours}:${minutes}`;
-}
-
-function parseReminder(
-    dateText: string,
-    timeText: string
-): number | null {
-    if (!dateText.trim() && !timeText.trim()) return null;
-
-    if (!dateText.trim() || !timeText.trim()) {
-        throw new Error('Vui lòng nhập đầy đủ ngày và giờ nhắc.');
-    }
-
-    const dateMatch = dateText.trim().match(
-        /^(\d{2})\/(\d{2})\/(\d{4})$/
-    );
-
-    const timeMatch = timeText.trim().match(
-        /^([01]\d|2[0-3]):([0-5]\d)$/
-    );
-
-    if (!dateMatch) {
-        throw new Error('Ngày phải có định dạng DD/MM/YYYY.');
-    }
-
-    if (!timeMatch) {
-        throw new Error('Giờ phải có định dạng HH:mm.');
-    }
-
-    const day = Number(dateMatch[1]);
-    const month = Number(dateMatch[2]);
-    const year = Number(dateMatch[3]);
-    const hours = Number(timeMatch[1]);
-    const minutes = Number(timeMatch[2]);
-
-    const date = new Date(
-        year,
-        month - 1,
-        day,
-        hours,
-        minutes,
-        0,
-        0
-    );
-
-    if (
-        date.getFullYear() !== year ||
-        date.getMonth() !== month - 1 ||
-        date.getDate() !== day
-    ) {
-        throw new Error('Ngày tháng không hợp lệ.');
-    }
-
-    if (date.getTime() <= Date.now()) {
-        throw new Error('Thời gian nhắc phải nằm trong tương lai.');
-    }
-
-    return date.getTime();
-}
-
-function createReminderDate(
-    dateText: string,
-    timeText: string
-): Date {
-    const dateMatch = dateText.match(
-        /^(\d{2})\/(\d{2})\/(\d{4})$/
-    );
-
-    const timeMatch = timeText.match(
-        /^([01]\d|2[0-3]):([0-5]\d)$/
-    );
-
-    if (dateMatch) {
-        const day = Number(dateMatch[1]);
-        const month = Number(dateMatch[2]);
-        const year = Number(dateMatch[3]);
-
-        const hours = timeMatch ? Number(timeMatch[1]) : 9;
-        const minutes = timeMatch ? Number(timeMatch[2]) : 0;
-
-        const date = new Date(
-            year,
-            month - 1,
-            day,
-            hours,
-            minutes
-        );
-
-        if (
-            date.getFullYear() === year &&
-            date.getMonth() === month - 1 &&
-            date.getDate() === day
-        ) {
-            return date;
-        }
-    }
-
-    return new Date();
-}
-
 export default function EditBookmarkScreen({
     bookmark,
     availableTags,
@@ -222,21 +100,9 @@ export default function EditBookmarkScreen({
             : ''
     );
 
-    const [confirmReminderClose, setConfirmReminderClose] =
-        useState(false);
-
     const [imageFailed, setImageFailed] = useState(false);
     const [reminderModalVisible, setReminderModalVisible] = useState(false);
     const [tagModalVisible, setTagModalVisible] = useState(false);
-
-    const [tempReminderDate, setTempReminderDate] = useState(reminderDate);
-    const [tempReminderTime, setTempReminderTime] = useState(reminderTime);
-
-    const [pickerMode, setPickerMode] = useState<
-        'date' | 'time' | null
-    >(null);
-
-    const [keyboardVisible, setKeyboardVisible] = useState(false);
 
     const [confirmAction, setConfirmAction] = useState<
         'SAVE' | 'BACK' | null
@@ -248,16 +114,6 @@ export default function EditBookmarkScreen({
         status: BookmarkCardData['status'];
         remindAt: number | null;
     } | null>(null);
-
-    const handleReminderBackdropPress = () => {
-        if (keyboardVisible) {
-            Keyboard.dismiss();
-            return;
-        }
-
-        setPickerMode(null);
-        setConfirmReminderClose(true);
-    };
 
     useEffect(() => {
         setAlias(bookmark.alias ?? '');
@@ -278,42 +134,13 @@ export default function EditBookmarkScreen({
                 : ''
         );
 
-        setTempReminderDate(
-            bookmark.remindAt !== null
-                ? formatDate(bookmark.remindAt)
-                : ''
-        );
-
-        setTempReminderTime(
-            bookmark.remindAt !== null
-                ? formatTime(bookmark.remindAt)
-                : ''
-        );
-
         setReminderModalVisible(false);
         setTagModalVisible(false);
-        setPickerMode(null);
         setConfirmAction(null);
         setPendingChanges(null);
         setImageFailed(false);
     }, [bookmark.id]);
 
-    useEffect(() => {
-        const showSubscription = Keyboard.addListener(
-            'keyboardDidShow',
-            () => setKeyboardVisible(true)
-        );
-
-        const hideSubscription = Keyboard.addListener(
-            'keyboardDidHide',
-            () => setKeyboardVisible(false)
-        );
-
-        return () => {
-            showSubscription.remove();
-            hideSubscription.remove();
-        };
-    }, []);
 
     const displayTitle =
         bookmark.alias?.trim() ||
@@ -329,104 +156,8 @@ export default function EditBookmarkScreen({
     };
 
     const openReminderEditor = () => {
-        setTempReminderDate(reminderDate);
-        setTempReminderTime(reminderTime);
-
-        initialReminderRef.current = {
-            date: reminderDate,
-            time: reminderTime,
-        };
-
-        setConfirmReminderClose(false);
-        setPickerMode(null);
+        Keyboard.dismiss();
         setReminderModalVisible(true);
-    };
-
-    const saveReminderEditor = () => {
-        try {
-            parseReminder(tempReminderDate, tempReminderTime);
-
-            setReminderDate(tempReminderDate);
-            setReminderTime(tempReminderTime);
-            setReminderModalVisible(false);
-            setPickerMode(null);
-            Keyboard.dismiss();
-        } catch (error) {
-            Alert.alert(
-                'Thời gian nhắc không hợp lệ',
-                error instanceof Error
-                    ? error.message
-                    : 'Vui lòng kiểm tra lại ngày và giờ.'
-            );
-        }
-    };
-
-    const handlePickerChange = (
-        event: DateTimePickerEvent,
-        selectedDate?: Date
-    ) => {
-        if (event.type === 'dismissed') {
-            setPickerMode(null);
-            return;
-        }
-
-        if (!selectedDate || !pickerMode) {
-            setPickerMode(null);
-            return;
-        }
-
-        if (pickerMode === 'date') {
-            setTempReminderDate(formatDate(selectedDate.getTime()));
-        } else {
-            setTempReminderTime(formatTime(selectedDate.getTime()));
-        }
-
-        setPickerMode(null);
-    };
-
-    const openDatePicker = () => {
-        Keyboard.dismiss();
-        setPickerMode('date');
-    };
-
-    const openTimePicker = () => {
-        Keyboard.dismiss();
-        setPickerMode('time');
-    };
-
-    const initialReminderRef = useRef({
-        date: '',
-        time: '',
-    });
-
-    const hasReminderEditorChanges = () => {
-        return (
-            tempReminderDate !== initialReminderRef.current.date ||
-            tempReminderTime !== initialReminderRef.current.time
-        );
-    };
-
-    const closeReminderModal = () => {
-        Keyboard.dismiss();
-        setPickerMode(null);
-        setConfirmReminderClose(false);
-        setReminderModalVisible(false);
-    };
-
-    const requestCloseReminderModal = () => {
-        if (keyboardVisible) {
-            Keyboard.dismiss();
-            return;
-        }
-
-        setPickerMode(null);
-
-        if (!hasReminderEditorChanges()) {
-            closeReminderModal();
-            return;
-        }
-
-        setConfirmReminderClose(true);
     };
 
     const hasUnsavedChanges = useCallback(() => {
@@ -545,17 +276,7 @@ export default function EditBookmarkScreen({
                     return true;
                 }
 
-                if (reminderModalVisible) {
-                    if (keyboardVisible) {
-                        Keyboard.dismiss();
-                    } else if (pickerMode !== null) {
-                        setPickerMode(null);
-                    } else {
-                        requestCloseReminderModal();
-                    }
-
-                    return true;
-                }
+                if (reminderModalVisible) return true;
 
                 if (tagModalVisible) {
                     setTagModalVisible(false);
@@ -573,9 +294,6 @@ export default function EditBookmarkScreen({
         confirmAction,
         reminderModalVisible,
         tagModalVisible,
-        keyboardVisible,
-        pickerMode,
-        requestCloseReminderModal,
     ]);
 
     return (
@@ -883,221 +601,22 @@ export default function EditBookmarkScreen({
                 </Pressable>
             </View>
 
-            <Modal
-                visible={reminderModalVisible}
-                transparent
-                animationType="slide"
-                statusBarTranslucent
-                onRequestClose={requestCloseReminderModal}
-            >
-                <KeyboardAvoidingView
-                    style={styles.modalOverlay}
-                    behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                    keyboardVerticalOffset={0}
-                >
-                    <Pressable
-                        style={styles.modalBackdrop}
-                        onPress={requestCloseReminderModal}
-                    />
-
-                    <View
-                        style={[
-                            styles.reminderSheet,
-                            keyboardVisible && styles.reminderSheetKeyboard,
-                        ]}
-                    >
-                        <View style={styles.sheetHandle} />
-
-                        <View style={styles.sheetHeader}>
-                            <View>
-                                <Text style={styles.sheetTitle}>
-                                    Sửa nhắc riêng
-                                </Text>
-                                <Text style={styles.sheetSubtitle}>
-                                    Dành cho "{displayTitle}"
-                                </Text>
-                            </View>
-
-                            <Pressable
-                                onPress={requestCloseReminderModal}
-                                style={styles.closeButton}
-                            >
-                                <Feather
-                                    name="x"
-                                    size={21}
-                                    color={colors.textSecondary}
-                                />
-                            </Pressable>
-                        </View>
-
-                        <View style={styles.sheetReminderStatus}>
-                            <View style={styles.reminderHeading}>
-                                <View style={styles.reminderIcon}>
-                                    <Feather
-                                        name="bell"
-                                        size={17}
-                                        color={colors.primary}
-                                    />
-                                </View>
-
-                                <View>
-                                    <Text style={styles.reminderTitle}>
-                                        Bật nhắc riêng
-                                    </Text>
-                                    <Text style={styles.reminderSubtitle}>
-                                        Chỉ nhắc bookmark này
-                                    </Text>
-                                </View>
-                            </View>
-
-                            <View style={[styles.toggle, styles.toggleEnabled]}>
-                                <View
-                                    style={[
-                                        styles.toggleThumb,
-                                        styles.toggleThumbEnabled,
-                                    ]}
-                                />
-                            </View>
-                        </View>
-
-                        <View style={styles.sheetFields}>
-                            <View style={styles.sheetField}>
-                                <Text style={styles.fieldLabel}>
-                                    Ngày nhắc
-                                </Text>
-
-                                <View style={styles.dateInputWrapper}>
-                                    <TextInput
-                                        style={styles.sheetInput}
-                                        value={tempReminderDate}
-                                        onChangeText={setTempReminderDate}
-                                        placeholder="DD/MM/YYYY"
-                                        placeholderTextColor={
-                                            colors.textSecondary
-                                        }
-                                        keyboardType="numeric"
-                                        maxLength={10}
-                                    />
-
-                                    <Pressable
-                                        onPress={openDatePicker}
-                                        hitSlop={10}
-                                        style={styles.pickerButton}
-                                    >
-                                        <Feather
-                                            name="calendar"
-                                            size={18}
-                                            color={colors.primary}
-                                        />
-                                    </Pressable>
-                                </View>
-                            </View>
-
-                            <View style={styles.sheetField}>
-                                <Text style={styles.fieldLabel}>
-                                    Thời gian
-                                </Text>
-
-                                <View style={styles.dateInputWrapper}>
-                                    <TextInput
-                                        style={styles.sheetInput}
-                                        value={tempReminderTime}
-                                        onChangeText={setTempReminderTime}
-                                        placeholder="HH:mm"
-                                        placeholderTextColor={
-                                            colors.textSecondary
-                                        }
-                                        keyboardType="numeric"
-                                        maxLength={5}
-                                    />
-
-                                    <Pressable
-                                        onPress={openTimePicker}
-                                        hitSlop={10}
-                                        style={styles.pickerButton}
-                                    >
-                                        <Feather
-                                            name="clock"
-                                            size={18}
-                                            color={colors.primary}
-                                        />
-                                    </Pressable>
-                                </View>
-                            </View>
-                        </View>
-
-                        <View style={styles.reminderInfo}>
-                            <Feather
-                                name="calendar"
-                                size={17}
-                                color={colors.primary}
-                            />
-
-                            <Text style={styles.reminderInfoText}>
-                                Thời gian nhắc phải nằm trong tương lai.
-                            </Text>
-                        </View>
-
-                        <Pressable
-                            onPress={saveReminderEditor}
-                            style={({ pressed }) => [
-                                styles.saveButton,
-                                pressed && styles.pressed,
-                            ]}
-                        >
-                            <Text style={styles.saveButtonText}>
-                                Lưu lịch nhắc
-                            </Text>
-                        </Pressable>
-
-                        <Pressable
-                            onPress={() => {
-                                setReminderEnabled(false);
-                                setReminderDate('');
-                                setReminderTime('');
-                                closeReminderModal();
-                            }}
-                            style={styles.removeReminderButton}
-                        >
-                            <Text style={styles.removeReminderText}>
-                                Xóa nhắc riêng
-                            </Text>
-                        </Pressable>
-                    </View>
-                </KeyboardAvoidingView>
-            </Modal>
-
-            <ConfirmDialog
-                visible={confirmReminderClose}
-                title="Hủy chỉnh sửa lịch nhắc?"
-                message="Những thay đổi ngày và giờ nhắc chưa được lưu sẽ bị mất. Bạn có chắc chắn muốn đóng không?"
-                confirmText="Đóng"
-                cancelText="Tiếp tục chỉnh sửa"
-                destructive
-                onConfirm={() => {
-                    setConfirmReminderClose(false);
-                    closeReminderModal();
-                }}
-                onCancel={() => {
-                    setConfirmReminderClose(false);
-                }}
-            />
-
-            {pickerMode !== null && reminderModalVisible && (
-                <DateTimePicker
-                    value={createReminderDate(
-                        tempReminderDate,
-                        tempReminderTime
-                    )}
-                    mode={pickerMode}
-                    display={
-                        Platform.OS === 'android'
-                            ? pickerMode === 'date'
-                                ? 'calendar'
-                                : 'clock'
-                            : 'spinner'
-                    }
-                    onChange={handlePickerChange}
+            {reminderModalVisible && (
+                <ReminderEditor
+                    initialDate={reminderDate}
+                    initialTime={reminderTime}
+                    displayTitle={displayTitle}
+                    onSave={(date, time) => {
+                        setReminderDate(date);
+                        setReminderTime(time);
+                        setReminderEnabled(true);
+                    }}
+                    onRemove={() => {
+                        setReminderEnabled(false);
+                        setReminderDate('');
+                        setReminderTime('');
+                    }}
+                    onClose={() => setReminderModalVisible(false)}
                 />
             )}
 
@@ -1556,38 +1075,13 @@ const styles = StyleSheet.create({
         opacity: 0.7,
     },
 
-    modalOverlay: {
-        flex: 1,
-        justifyContent: 'flex-end',
-        backgroundColor: 'rgba(0,0,0,0.35)',
-    },
 
-    modalBackdrop: {
-        ...StyleSheet.absoluteFill,
-    },
 
-    reminderSheet: {
-        paddingHorizontal: spacing.lg,
-        paddingTop: spacing.sm,
-        paddingBottom: spacing.lg,
-        gap: spacing.md,
-        backgroundColor: colors.surface,
-        borderTopLeftRadius: radius.lg,
-        borderTopRightRadius: radius.lg,
-    },
 
     reminderSheetKeyboard: {
         paddingBottom: 0,
     },
 
-    sheetHandle: {
-        alignSelf: 'center',
-        width: 38,
-        height: 4,
-        borderRadius: 2,
-        backgroundColor: colors.border,
-        marginBottom: spacing.xs,
-    },
 
     sheetHeader: {
         flexDirection: 'row',
@@ -1601,11 +1095,6 @@ const styles = StyleSheet.create({
         color: colors.textPrimary,
     },
 
-    sheetSubtitle: {
-        ...typography.caption,
-        color: colors.textSecondary,
-        marginTop: spacing.xs,
-    },
 
     closeButton: {
         width: 34,
@@ -1614,83 +1103,15 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
 
-    sheetReminderStatus: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: spacing.md,
-        borderWidth: 1,
-        borderColor: colors.border,
-        borderRadius: radius.sm,
-    },
 
-    sheetFields: {
-        flexDirection: 'row',
-        gap: spacing.sm,
-    },
 
-    sheetField: {
-        flex: 1,
-        gap: spacing.xs,
-    },
 
-    dateInputWrapper: {
-        minHeight: 46,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.xs,
-        paddingHorizontal: spacing.sm,
-        borderWidth: 1,
-        borderColor: colors.border,
-        borderRadius: radius.sm,
-        backgroundColor: colors.background,
-    },
 
-    sheetInput: {
-        flex: 1,
-        minWidth: 0,
-        ...typography.caption,
-        color: colors.textPrimary,
-        paddingVertical: spacing.sm,
-    },
 
-    pickerButton: {
-        minWidth: 30,
-        minHeight: 36,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
 
-    reminderInfo: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.sm,
-        padding: spacing.md,
-        borderRadius: radius.sm,
-        backgroundColor: colors.primarySelected,
-    },
 
-    reminderInfoText: {
-        flex: 1,
-        ...typography.caption,
-        color: colors.textPrimary,
-    },
 
-    removeReminderButton: {
-        minHeight: 42,
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderWidth: 1,
-        borderColor: '#FECACA',
-        borderRadius: radius.sm,
-        backgroundColor: '#FEF2F2',
-    },
 
-    removeReminderText: {
-        ...typography.caption,
-        fontWeight: '600',
-        color: '#DC2626',
-    },
 
     tagModalOverlay: {
         flex: 1,
