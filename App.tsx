@@ -4,7 +4,7 @@ import {
   SafeAreaView,
 } from 'react-native-safe-area-context';
 
-import ComponentShowcase from './src/screens/ComponentShowcase';
+import HomeScreen from './src/screens/HomeScreen';
 import { colors } from './src/theme';
 
 export default function App() {
@@ -17,7 +17,7 @@ export default function App() {
         }}
       >
         <StatusBar style="dark" />
-        <ComponentShowcase />
+        <HomeScreen />
       </SafeAreaView>
     </SafeAreaProvider>
   );

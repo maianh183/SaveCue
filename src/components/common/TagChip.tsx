@@ -89,7 +89,7 @@ const styles = StyleSheet.create ({
         flexDirection: 'row',
         alignItems: 'center',
         alignSelf: 'flex-start',
-        minHeight: 32,
+        minHeight: 22,
         maxWidth: '100%',
         backgroundColor: colors.surface,
         borderWidth: 1,
@@ -99,8 +99,8 @@ const styles = StyleSheet.create ({
 
     labelContainer: {
         flexShrink: 1,
-        paddingHorizontal: spacing.md,
-        paddingVertical: spacing.sm,
+        paddingHorizontal: spacing.sm,
+        paddingVertical: 1,
     },
 
     label: {

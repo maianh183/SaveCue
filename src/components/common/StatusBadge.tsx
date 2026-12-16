@@ -32,7 +32,7 @@ const STATUS_CONFIG = {
         label: 'Đang xem',
         backgroundColor: colors.primarySelected,
         textColor: colors.primary,
-        borderColor: colors.primary,
+        borderColor: colors.primarySelected,
     },
 
     DONE: {
@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         paddingHorizontal: spacing.sm,
-        paddingVertical: spacing.xs,
+        paddingVertical: 1,
         borderWidth: 1,
         borderRadius: radius.sm,
     },
