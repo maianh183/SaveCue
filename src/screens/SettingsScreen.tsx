@@ -34,9 +34,9 @@ type BookmarkTagData = {
 type SettingsScreenProps = {
     tags: string[];
     bookmarks: BookmarkTagData[];
-    onAddTag: (name: string) => void;
-    onRenameTag: (oldName: string, newName: string) => void;
-    onRemoveTag: (name: string) => void;
+    onAddTag: (name: string) => Promise<string>;
+    onRenameTag: (oldName: string, newName: string) => Promise<string>;
+    onRemoveTag: (name: string) => Promise<void>;
 };
 
 type SettingsRowProps = {
@@ -117,7 +117,9 @@ export default function SettingsScreen({
             keyboardShouldPersistTaps="handled"
         >
             <View style={styles.header}>
-                <Text style={styles.screenTitle}>Cài đặt</Text>
+                <Text style={styles.screenTitle}>
+                    Cài đặt
+                </Text>
                 <Text style={styles.screenSubtitle}>
                     Một thư viện, theo cách của bạn.
                 </Text>
@@ -219,8 +221,12 @@ function SettingsSection({
 }) {
     return (
         <View style={styles.section}>
-            <Text style={styles.sectionTitle}>{title}</Text>
-            <View style={styles.card}>{children}</View>
+            <Text style={styles.sectionTitle}>
+                {title}
+            </Text>
+            <View style={styles.card}>
+                {children}
+            </View>
         </View>
     );
 }
@@ -244,16 +250,26 @@ function SettingsRow({
             accessibilityLabel={`${title}. ${description}`}
         >
             <View style={styles.iconContainer}>
-                <Feather name={icon} size={19} color={iconColor} />
+                <Feather
+                    name={icon}
+                    size={19}
+                    color={iconColor}
+                />
             </View>
 
             <View style={styles.rowContent}>
-                <Text style={styles.rowTitle}>{title}</Text>
-                <Text style={styles.rowDescription}>{description}</Text>
+                <Text style={styles.rowTitle}>
+                    {title}
+                </Text>
+                <Text style={styles.rowDescription}>
+                    {description}
+                </Text>
             </View>
 
             {trailingText ? (
-                <Text style={styles.trailingText}>{trailingText}</Text>
+                <Text style={styles.trailingText}>
+                    {trailingText}
+                </Text>
             ) : null}
 
             <Feather

@@ -25,11 +25,13 @@ SaveCue provides a centralized solution for managing saved content through Andro
 `src/screens/AddBookmarkScreen.tsx` is the single modal for manual entry and shared content. The Home FAB opens it with `initialData={null}`. A future share receiver can pass `AddBookmarkInitialData` (`title`, `url`, `source`, `thumbnailUrl`) to the same component. `HomeScreen` also accepts this prop at mount for integration previews; there is no native share receiver yet.
 
 - URL and file content are mutually exclusive. Picking a file clears URL metadata; typing a new URL clears the selected file and its preview. Canceling the picker preserves the draft.
-- URL checks use an explicitly labeled mock metadata service, not a network request. The generated hostname title is a placeholder and can be edited. Alias remains separate from the original title.
+- URL input accepts domains without a scheme and normalizes them to HTTPS. The explicit lookup button or keyboard submit calls the existing `POST /metadata` API; typing does not issue requests. Titles come from the response, never from a generated hostname placeholder. Alias remains separate from the original title.
+- Configure `EXPO_PUBLIC_METADATA_URL` in `.env.local` using `.env.example` (server base URL, without `/metadata`). Reload Expo after changing it. Without configuration, the modal shows an error and allows manual title entry; it never falls back to mock metadata. See [Metadata integration](docs/metadata-integration.md) for the contract, failure handling and validation results.
+- Thumbnails can use the API image, an original device image URI, or a validated remote image URL. Custom thumbnails survive metadata reloads and are independent from the bookmark's URL/file content. Images are not uploaded or copied.
 - Image/document selection uses the system document picker with `copyToCacheDirectory: false`. Only the original URI and file information are kept in memory. File opening checks read access, including stale document-provider metadata after deletion, and displays a retryable error if unavailable.
 - Tags share Home's global state and validation with Tag Management. Creating a tag selects it immediately; canceling the bookmark does not delete the global tag.
 - Add and Edit share `ReminderEditor` and date/time validation. Reminder editing prompts before discarding changes, but not when unchanged. Saving stores the reminder timestamp; this flow does not schedule an OS notification.
-- Bookmark/tag state is in memory and resets when the app restarts. There is no database, backend, metadata API, file import/copy, or Share Intent implementation in this flow.
+- Bookmark/tag state is in memory and resets when the app restarts. Metadata extraction uses the existing external service; there is no bookmark storage API, database, file import/copy, or Share Intent implementation in this flow.
 
 Validation commands: `npx tsc --noEmit` and `npx expo lint`. Android checks should cover blank/initial-data opening, URL/file replacement, tag synchronization, all statuses, date/time dialogs, keyboard/footer placement, save/filter/stat updates, and deleting the original file before opening its bookmark. Existing notification and dropdown gesture behavior should also be regression-tested.
 
@@ -102,6 +104,16 @@ Backlog → To Do → In Progress → Review → Done
 | M5 — Testing & Validation | MVP testing and user validation |
 
 ## Technology Direction
+
+### Android UI data layer
+
+The current `SaveCue_Self` frontend uses repository-based, backend-first reads with explicit
+mock fallback. Only `POST /metadata` has an approved API contract; Bookmark, Tags,
+Notification and Reminder CRUD currently remain in memory. No SQLite integration or CRUD
+endpoints are assumed. See [Data layer and Android Core reuse review](docs/data-layer.md)
+for source modes, environment variables, fallback rules and integration boundaries.
+
+The product directions below are planning context, not a claim that persistence is implemented.
 
 - **Platform:** Android
 - **Architecture:** To be finalized during technical design

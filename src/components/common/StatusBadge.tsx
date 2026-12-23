@@ -11,10 +11,8 @@ import {
     typography,
 } from '../../theme'
 
-export type BookmarkStatus = 
-    | 'UNREAD'
-    | 'IN_PROGRESS'
-    | 'DONE';
+import type { BookmarkStatus } from '../../types/bookmark';
+export type { BookmarkStatus } from '../../types/bookmark';
 
 type StatusBadgeProps = {
     status: BookmarkStatus;
@@ -49,20 +47,18 @@ export default function StatusBadge({
     const config = STATUS_CONFIG[status];
 
     return (
-        <View
-            style={[
-                styles.container,
-                {
-                    backgroundColor: config.backgroundColor,
-                    borderColor: config.borderColor,
-                },
-            ]}
+        <View style={[
+            styles.container,
+            {
+                backgroundColor: config.backgroundColor,
+                borderColor: config.borderColor,
+            },
+        ]}
         >
-            <Text
-                style={[
-                    styles.label,
-                    {color: config.textColor}
-                ]}
+            <Text style={[
+                styles.label,
+                { color: config.textColor }
+            ]}
             >
                 {config.label}
             </Text>

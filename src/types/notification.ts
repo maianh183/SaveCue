@@ -1,4 +1,4 @@
-import type { BookmarkCardData } from '../components/bookmark/BookmarkCard';
+import type { BookmarkRecord } from './bookmark';
 
 export type NotificationType =
     | 'PERSONAL_REMINDER'
@@ -16,7 +16,7 @@ export type AppNotification = {
 };
 
 export function createPersonalNotification(
-    bookmark: BookmarkCardData
+    bookmark: BookmarkRecord
 ): AppNotification {
     return {
         id: `personal-${bookmark.id}-${bookmark.remindAt}`,
@@ -44,7 +44,7 @@ export function createUnreadCountNotification(
 }
 
 export function createRecommendationNotification(
-    bookmark: BookmarkCardData
+    bookmark: BookmarkRecord
 ): AppNotification {
     return {
         id: `recommendation-${bookmark.id}-${Date.now()}`,

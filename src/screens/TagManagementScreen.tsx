@@ -27,9 +27,9 @@ type TagManagementScreenProps = {
     tags: string[];
     bookmarks: BookmarkTagData[];
     onBack: () => void;
-    onAddTag: (name: string) => void;
-    onRenameTag: (oldName: string, newName: string) => void;
-    onRemoveTag: (name: string) => void;
+    onAddTag: (name: string) => Promise<string>;
+    onRenameTag: (oldName: string, newName: string) => Promise<string>;
+    onRemoveTag: (name: string) => Promise<void>;
 };
 
 export default function TagManagementScreen({
@@ -44,11 +44,13 @@ export default function TagManagementScreen({
     const [editingTag, setEditingTag] = useState<string | null>(null);
     const [editedTagName, setEditedTagName] = useState('');
     const skipBlurSaveRef = useRef(false);
+    const savingRef = useRef(false);
 
     const getBookmarkCount = (tagName: string) =>
         bookmarks.filter((bookmark) => bookmark.tags.includes(tagName)).length;
 
-    const handleCreateTag = () => {
+    const handleCreateTag = async () => {
+        if (savingRef.current) return;
         const normalizedName = newTagName.trim();
 
         const error = getNewTagError(normalizedName, tags);
@@ -57,26 +59,35 @@ export default function TagManagementScreen({
             return;
         }
 
-        onAddTag(normalizedName);
-        setNewTagName('');
-        Keyboard.dismiss();
+        savingRef.current = true;
+        try {
+            await onAddTag(normalizedName);
+            setNewTagName('');
+            Keyboard.dismiss();
+        } catch (caught) {
+            Alert.alert('Không thể tạo thẻ', caught instanceof Error ? caught.message : 'Vui lòng thử lại.');
+        } finally {
+            savingRef.current = false;
+        }
     };
 
     const handleStartRename = (tagName: string) => {
+        if (savingRef.current) return;
         Keyboard.dismiss();
         setEditingTag(tagName);
         setEditedTagName(tagName);
     };
 
     const handleCancelRename = () => {
+        if (savingRef.current) return;
         skipBlurSaveRef.current = false;
         setEditingTag(null);
         setEditedTagName('');
         Keyboard.dismiss();
     };
 
-    const handleSaveRename = () => {
-        if (!editingTag) return;
+    const handleSaveRename = async () => {
+        if (!editingTag || savingRef.current) return;
 
         const normalizedName = editedTagName.trim();
 
@@ -101,13 +112,19 @@ export default function TagManagementScreen({
             return;
         }
 
-        if (normalizedName !== editingTag) {
-            onRenameTag(editingTag, normalizedName);
+        savingRef.current = true;
+        try {
+            if (normalizedName !== editingTag) {
+                await onRenameTag(editingTag, normalizedName);
+            }
+            setEditingTag(null);
+            setEditedTagName('');
+            Keyboard.dismiss();
+        } catch (caught) {
+            Alert.alert('Không thể đổi tên thẻ', caught instanceof Error ? caught.message : 'Vui lòng thử lại.');
+        } finally {
+            savingRef.current = false;
         }
-
-        setEditingTag(null);
-        setEditedTagName('');
-        Keyboard.dismiss();
     };
 
     const handleConfirmRemove = (tagName: string) => {
@@ -122,12 +139,19 @@ export default function TagManagementScreen({
                 {
                     text: 'Xóa thẻ',
                     style: 'destructive',
-                    onPress: () => {
-                        onRemoveTag(tagName);
-
-                        if (editingTag === tagName) {
-                            setEditingTag(null);
-                            setEditedTagName('');
+                    onPress: async () => {
+                        if (savingRef.current) return;
+                        savingRef.current = true;
+                        try {
+                            await onRemoveTag(tagName);
+                            if (editingTag === tagName) {
+                                setEditingTag(null);
+                                setEditedTagName('');
+                            }
+                        } catch (caught) {
+                            Alert.alert('Không thể xóa thẻ', caught instanceof Error ? caught.message : 'Vui lòng thử lại.');
+                        } finally {
+                            savingRef.current = false;
                         }
                     },
                 },
@@ -160,7 +184,9 @@ export default function TagManagementScreen({
                     />
                 </Pressable>
 
-                <Text style={styles.screenTitle}>Quản lý thẻ</Text>
+                <Text style={styles.screenTitle}>
+                    Quản lý thẻ
+                </Text>
             </View>
 
             <View style={styles.summaryRow}>
@@ -360,7 +386,9 @@ export default function TagManagementScreen({
                     ]}
                     accessibilityRole="button"
                 >
-                    <Text style={styles.createButtonText}>Tạo thẻ</Text>
+                    <Text style={styles.createButtonText}>
+                        Tạo thẻ
+                    </Text>
                 </Pressable>
             </View>
 

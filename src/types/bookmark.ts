@@ -1,5 +1,4 @@
-import type { BookmarkCardData } from '../components/bookmark/BookmarkCard';
-
+export type BookmarkStatus = 'UNREAD' | 'IN_PROGRESS' | 'DONE';
 export type BookmarkSource = 'youtube' | 'tiktok' | 'facebook' | 'web' | 'device';
 export type BookmarkContentType = 'VIDEO' | 'ARTICLE' | 'IMAGE' | 'DOCUMENT';
 
@@ -18,6 +17,29 @@ export type AddBookmarkInitialData = {
     thumbnailUrl?: string | null;
 };
 
-export type NewBookmarkData = BookmarkCardData & {
+export type BookmarkRecord = {
+    id: string;
+    url: string;
+    title: string | null;
+    alias: string | null;
+    thumbnailUrl: string | null;
+    source: BookmarkSource;
+    file?: BookmarkFile;
+    status: BookmarkStatus;
+    remindAt: number | null;
+    tags: string[];
+    createdAt: number;
+};
+
+export type Bookmark = BookmarkRecord & {
     contentType: BookmarkContentType;
+};
+
+export type NewBookmarkData = Bookmark;
+
+export type BookmarkMetadata = {
+    url: string;
+    title: string | null;
+    thumbnailUrl: string | null;
+    source: Exclude<BookmarkSource, 'device'>;
 };

@@ -2,7 +2,9 @@ import { useState, useEffect, useRef } from 'react';
 import type React from 'react';
 
 import type { AppNotification } from '../types/notification';
-import { createPersonalNotification } from '../types/notification';
+import { useLibrary } from '../hooks/useLibrary';
+import LoadingState from '../components/states/LoadingState';
+import ErrorState from '../components/states/ErrorState';
 
 import {
     View,
@@ -23,7 +25,7 @@ import FilterChip from '../components/common/FilterChip';
 import ConfirmDialog from '../components/common/ConfirmDialog';
 import EmptyState from '../components/states/EmptyState';
 import type { AddBookmarkInitialData, BookmarkContentType } from '../types/bookmark';
-import { getNewTagError } from '../utils/tags';
+
 import AddBookmarkScreen, {
     type NewBookmarkData,
 } from './AddBookmarkScreen';
@@ -50,9 +52,7 @@ type BookmarkStat = {
     color: string;
 };
 
-type HomeBookmark = BookmarkCardData & {
-    contentType: BookmarkContentType;
-};
+
 
 type FilterType = 'SOURCE' | 'STATUS' | 'TAG';
 
@@ -62,135 +62,6 @@ type TouchPosition = {
     x: number;
     y: number;
 };
-
-const MOCK_BOOKMARKS: HomeBookmark[] = [
-    {
-        id: '1',
-        url: 'https://example.com/react-hooks',
-        title: 'React Hooks: useState và useEffect',
-        alias: 'React Hooks cơ bản',
-        thumbnailUrl: null,
-        source: 'web',
-        status: 'UNREAD',
-        remindAt: Date.now() + 3600000,
-        tags: ['Lập trình', 'React'],
-        createdAt: Date.now() - 86400000,
-        contentType: 'ARTICLE',
-    },
-    {
-        id: '2',
-        url: 'https://youtube.com/example1',
-        title: 'Mẹo học N4 hiệu quả',
-        alias: null,
-        thumbnailUrl: null,
-        source: 'youtube',
-        status: 'UNREAD',
-        remindAt: null,
-        tags: ['Tiếng Nhật', 'Học tập'],
-        createdAt: Date.now() - 172800000,
-        contentType: 'VIDEO',
-    },
-    {
-        id: '3',
-        url: 'https://example.com/javascript',
-        title: 'JavaScript cơ bản',
-        alias: 'Ôn tập JavaScript',
-        thumbnailUrl: null,
-        source: 'web',
-        status: 'IN_PROGRESS',
-        remindAt: null,
-        tags: ['Lập trình'],
-        createdAt: Date.now() - 259200000,
-        contentType: 'ARTICLE',
-    },
-    {
-        id: '4',
-        url: 'https://tiktok.com/example',
-        title: 'Học từ vựng tiếng Nhật',
-        alias: null,
-        thumbnailUrl: null,
-        source: 'tiktok',
-        status: 'UNREAD',
-        remindAt: null,
-        tags: ['Tiếng Nhật'],
-        createdAt: Date.now() - 345600000,
-        contentType: 'VIDEO',
-    },
-    {
-        id: '5',
-        url: 'https://facebook.com/example',
-        title: 'Tổng hợp kiến thức React',
-        alias: null,
-        thumbnailUrl: null,
-        source: 'facebook',
-        status: 'DONE',
-        remindAt: Date.now() + 10000,
-        tags: ['React', 'Lập trình'],
-        createdAt: Date.now() - 432000000,
-        contentType: 'ARTICLE',
-    },
-    {
-        id: '6',
-        url: 'https://youtube.com/example2',
-        title: 'Giới thiệu công nghệ mới',
-        alias: null,
-        thumbnailUrl: null,
-        source: 'youtube',
-        status: 'DONE',
-        remindAt: null,
-        tags: ['Công nghệ'],
-        createdAt: Date.now() - 518400000,
-        contentType: 'VIDEO',
-    },
-];
-
-const MOCK_NOTIFICATIONS: AppNotification[] = [
-    {
-        id: 'mock-personal-1',
-        type: 'PERSONAL_REMINDER',
-        bookmarkId: '1',
-        title: 'React Hooks cơ bản',
-        message: 'Đã đến thời gian nhắc xem lại nội dung bạn đã lưu.',
-        createdAt: Date.now() - 30 * 60 * 1000,
-        isRead: false,
-    },
-    {
-        id: 'mock-personal-2',
-        type: 'PERSONAL_REMINDER',
-        bookmarkId: '5',
-        title: 'Tổng hợp kiến thức React',
-        message: 'Đã đến thời gian nhắc xem lại nội dung bạn đã lưu.',
-        createdAt: Date.now() - 2 * 60 * 60 * 1000,
-        isRead: true,
-    },
-    {
-        id: 'mock-unread-count-1',
-        type: 'UNREAD_COUNT',
-        bookmarkId: null,
-        title: 'Bạn có 3 Bookmark chưa xem',
-        message: 'Có những nội dung thú vị đang chờ bạn. Hãy dành thời gian khám phá nhé!',
-        createdAt: Date.now() - 3 * 60 * 60 * 1000,
-        isRead: false,
-    },
-    {
-        id: 'mock-recommendation-1',
-        type: 'BOOKMARK_RECOMMENDATION',
-        bookmarkId: '2',
-        title: 'Mẹo học N4 hiệu quả',
-        message: 'Bạn đã lưu nội dung này hơn 7 ngày trước. Hãy xem lại nhé!',
-        createdAt: Date.now() - 5 * 60 * 60 * 1000,
-        isRead: false,
-    },
-    {
-        id: 'mock-unread-count-2',
-        type: 'UNREAD_COUNT',
-        bookmarkId: null,
-        title: 'Bạn có 4 Bookmark chưa xem',
-        message: 'Số lượng nội dung chưa xem của bạn đã thay đổi.',
-        createdAt: Date.now() - 24 * 60 * 60 * 1000,
-        isRead: true,
-    },
-];
 
 const CONTENT_TYPES = [
     { label: 'Tất cả', value: 'ALL' },
@@ -263,11 +134,10 @@ export default function HomeScreen({ initialData = null }: { initialData?: AddBo
     const [addBookmarkInitialData, setAddBookmarkInitialData] = useState(initialData);
     const [searchQuery, setSearchQuery] = useState('');
 
-    const [bookmarks, setBookmarks] =
-        useState<HomeBookmark[]>(MOCK_BOOKMARKS);
-
-    const [notifications, setNotifications] =
-        useState<AppNotification[]>(MOCK_NOTIFICATIONS);
+    const library = useLibrary();
+    const bookmarks = library.bookmarks.data;
+    const notifications = library.notifications.data;
+    const tags = library.tags.data;
 
     const [selectedBookmarkId, setSelectedBookmarkId] =
         useState<string | null>(null);
@@ -277,15 +147,6 @@ export default function HomeScreen({ initialData = null }: { initialData?: AddBo
 
     const [pendingStatusBookmarkId, setPendingStatusBookmarkId] =
         useState<string | null>(null);
-
-    const [tags, setTags] = useState<string[]>([
-        'Tiếng Nhật',
-        'Học tập',
-        'Lập trình',
-        'React',
-        'Công nghệ',
-        'Thiết kế UI',
-    ]);
 
     const [sortNewest, setSortNewest] = useState(true);
 
@@ -642,65 +503,27 @@ export default function HomeScreen({ initialData = null }: { initialData?: AddBo
         unlockHomeScroll();
     };
 
-    const handleAddTag = (name: string) => {
-        setTags((current) => getNewTagError(name, current) ? current : [...current, name.trim()]);
+    const handleAddTag = (name: string) => library.actions.createTag(name);
+
+    const handleRenameTag = async (oldName: string, newName: string) => {
+        const name = await library.actions.renameTag(oldName, newName);
+        setSelectedTags(current => current.map(tag => tag === oldName ? name : tag));
+        return name;
     };
 
-    const handleRenameTag = (
-        oldName: string,
-        newName: string
-    ) => {
-        setTags((current) =>
-            current.map((tag) =>
-                tag === oldName ? newName : tag
-            )
-        );
-
-        setBookmarks((current) =>
-            current.map((bookmark) => ({
-                ...bookmark,
-                tags: bookmark.tags.map((tag) =>
-                    tag === oldName ? newName : tag
-                ),
-            }))
-        );
-
-        setSelectedTags((current) =>
-            current.map((tag) =>
-                tag === oldName ? newName : tag
-            )
-        );
+    const handleRemoveTag = async (name: string) => {
+        await library.actions.removeTag(name);
+        setSelectedTags(current => current.filter(tag => tag !== name));
     };
 
-    const handleRemoveTag = (name: string) => {
-        setTags((current) =>
-            current.filter((tag) => tag !== name)
-        );
-
-        setBookmarks((current) =>
-            current.map((bookmark) => ({
-                ...bookmark,
-                tags: bookmark.tags.filter(
-                    (tag) => tag !== name
-                ),
-            }))
-        );
-
-        setSelectedTags((current) =>
-            current.filter((tag) => tag !== name)
-        );
-    };
-
-    const handlePressNotification = (
+    const handlePressNotification = async (
         notification: AppNotification
     ) => {
-        setNotifications((current) =>
-            current.map((item) =>
-                item.id === notification.id
-                    ? { ...item, isRead: true }
-                    : item
-            )
-        );
+        try {
+            await library.actions.markRead(notification.id);
+        } catch {
+            return;
+        }
 
         closeDropdown();
 
@@ -723,7 +546,8 @@ export default function HomeScreen({ initialData = null }: { initialData?: AddBo
             return;
         }
 
-        if (notification.bookmarkId !== null) {
+        if (notification.bookmarkId !== null && library.notifications.source === library.bookmarks.source
+            && library.bookmarks.status === 'success') {
             const bookmarkExists = bookmarks.some(
                 (bookmark) =>
                     bookmark.id === notification.bookmarkId
@@ -737,13 +561,12 @@ export default function HomeScreen({ initialData = null }: { initialData?: AddBo
         }
     };
 
-    const handleMarkAllAsRead = () => {
-        setNotifications((current) =>
-            current.map((notification) => ({
-                ...notification,
-                isRead: true,
-            }))
-        );
+    const handleMarkAllAsRead = async () => {
+        try {
+            await library.actions.markAllRead();
+        } catch {
+            return;
+        }
     };
 
     const handlePressDetails = (id: string) => {
@@ -753,47 +576,26 @@ export default function HomeScreen({ initialData = null }: { initialData?: AddBo
         setSelectedBookmarkId(id);
     };
 
-    const handleStatusChange = (
-        id: string,
-        status: BookmarkCardData['status']
-    ) => {
-        setBookmarks((current) =>
-            current.map((bookmark) =>
-                bookmark.id === id
-                    ? { ...bookmark, status }
-                    : bookmark
-            )
-        );
+    const handleOpenBookmarkSource = async (id: string) => {
+        if (bookmarks.find(bookmark => bookmark.id === id)?.status === 'UNREAD') {
+            await library.actions.update(id, { status: 'IN_PROGRESS' });
+        }
     };
 
-    const handleOpenBookmarkSource = (id: string) => {
-        setBookmarks((current) =>
-            current.map((bookmark) =>
-                bookmark.id === id && bookmark.status === 'UNREAD'
-                    ? {
-                        ...bookmark,
-                        status: 'IN_PROGRESS',
-                    }
-                    : bookmark
-            )
-        );
-    };
-
-    const handleDeleteBookmark = (id: string) => {
-        setBookmarks((current) =>
-            current.filter(
-                (bookmark) => bookmark.id !== id
-            )
-        );
-
-        setSelectedBookmarkId(null);
+    const handleDeleteBookmark = async (id: string) => {
+        try {
+            await library.actions.removeBookmark(id);
+            setSelectedBookmarkId(null);
+        } catch {
+            return;
+        }
     };
 
     const handleEditBookmark = (_id: string) => {
         setIsEditingBookmark(true);
     };
 
-    const handleSaveBookmark = (
+    const handleSaveBookmark = async (
         id: string,
         changes: {
             alias: string | null;
@@ -802,26 +604,14 @@ export default function HomeScreen({ initialData = null }: { initialData?: AddBo
             remindAt: number | null;
         }
     ) => {
-        setBookmarks((current) =>
-            current.map((bookmark) =>
-                bookmark.id === id
-                    ? {
-                        ...bookmark,
-                        ...changes,
-                    }
-                    : bookmark
-            )
-        );
+        await library.actions.update(id, changes);
 
         setIsEditingBookmark(false);
     };
 
-    const handleAddBookmark = (bookmark: NewBookmarkData) => {
+    const handleAddBookmark = async (bookmark: NewBookmarkData) => {
+        await library.actions.createBookmark(bookmark);
         setSortNewest(true);
-        setBookmarks(current => [
-            bookmark,
-            ...current,
-        ]);
 
         setActiveTab('HOME');
         setSelectedBookmarkId(null);
@@ -889,7 +679,7 @@ export default function HomeScreen({ initialData = null }: { initialData?: AddBo
         setPendingStatusBookmarkId(id);
     };
 
-    const handleConfirmStatusChange = () => {
+    const handleConfirmStatusChange = async () => {
         if (!pendingStatusBookmark || !nextStatus) {
             setPendingStatusBookmarkId(null);
             return;
@@ -897,18 +687,12 @@ export default function HomeScreen({ initialData = null }: { initialData?: AddBo
 
         const id = pendingStatusBookmark.id;
 
-        setBookmarks((current) =>
-            current.map((bookmark) =>
-                bookmark.id === id
-                    ? {
-                        ...bookmark,
-                        status: nextStatus,
-                    }
-                    : bookmark
-            )
-        );
-
         setPendingStatusBookmarkId(null);
+        try {
+            await library.actions.update(id, { status: nextStatus });
+        } catch {
+            return;
+        }
     };
 
     useEffect(() => {
@@ -937,51 +721,14 @@ export default function HomeScreen({ initialData = null }: { initialData?: AddBo
         return () => backHandler.remove();
     }, [isEditingBookmark, selectedBookmarkId]);
 
-    useEffect(() => {
-        const activePersonalNotifications = bookmarks
-            .filter((bookmark) => bookmark.remindAt !== null)
-            .map(createPersonalNotification);
-
-        setNotifications((current) => {
-            const existingById = new Map(
-                current.map((notification) => [
-                    notification.id,
-                    notification,
-                ])
-            );
-
-            const updatedPersonalNotifications =
-                activePersonalNotifications.map(
-                    (notification) => {
-                        const existing = existingById.get(
-                            notification.id
-                        );
-
-                        return existing
-                            ? {
-                                ...notification,
-                                isRead: existing.isRead,
-                            }
-                            : notification;
-                    }
-                );
-
-            const generalNotifications = current.filter(
-                (notification) =>
-                    notification.type !== 'PERSONAL_REMINDER'
-            );
-
-            return [
-                ...generalNotifications,
-                ...updatedPersonalNotifications,
-            ].sort(
-                (a, b) => b.createdAt - a.createdAt
-            );
-        });
-    }, [bookmarks]);
-
     return (
         <View style={styles.screen}>
+            {library.pending && !isAddBookmarkVisible && (
+                <LoadingState message="Đang lưu thay đổi…" />
+            )}
+            {library.writeError && !isAddBookmarkVisible && !isEditingBookmark && (
+                <ErrorState message={library.writeError.message} />
+            )}
             {/* Main Content */}
             {selectedBookmark ? (
                 isEditingBookmark ? (
@@ -1037,7 +784,7 @@ export default function HomeScreen({ initialData = null }: { initialData?: AddBo
                             <IconButton
                                 name="bookmark"
                                 accessibilityLabel="Bookmarks"
-                                onPress={() => {}}
+                                onPress={() => { }}
                             />
                         </View>
 
@@ -1052,11 +799,10 @@ export default function HomeScreen({ initialData = null }: { initialData?: AddBo
                                         {stat.count}
                                     </Text>
 
-                                    <Text
-                                        style={[
-                                            styles.statLabel,
-                                            { color: stat.color },
-                                        ]}
+                                    <Text style={[
+                                        styles.statLabel,
+                                        { color: stat.color },
+                                    ]}
                                     >
                                         {stat.label}
                                     </Text>
@@ -1173,17 +919,16 @@ export default function HomeScreen({ initialData = null }: { initialData?: AddBo
                                                         style={({ pressed }) => [
                                                             styles.dropdownOption,
                                                             selected &&
-                                                                styles.dropdownOptionSelected,
+                                                            styles.dropdownOptionSelected,
                                                             pressed &&
-                                                                styles.dropdownOptionPressed,
+                                                            styles.dropdownOptionPressed,
                                                         ]}
                                                     >
-                                                        <Text
-                                                            style={[
-                                                                styles.dropdownOptionText,
-                                                                selected &&
-                                                                    styles.dropdownOptionSelectedText,
-                                                            ]}
+                                                        <Text style={[
+                                                            styles.dropdownOptionText,
+                                                            selected &&
+                                                            styles.dropdownOptionSelectedText,
+                                                        ]}
                                                         >
                                                             {option}
                                                         </Text>
@@ -1238,7 +983,14 @@ export default function HomeScreen({ initialData = null }: { initialData?: AddBo
 
                         {/* Bookmark List */}
                         <View style={styles.bookmarkList}>
-                            {filteredBookmarks.length > 0 ? (
+                            {library.bookmarks.status === 'loading' ? (
+                                <LoadingState message="Đang tải bookmark…" />
+                            ) : library.bookmarks.error ? (
+                                <ErrorState
+                                    message={library.bookmarks.error.message}
+                                    onRetry={() => void library.actions.load()}
+                                />
+                            ) : filteredBookmarks.length > 0 ? (
                                 filteredBookmarks.map(
                                     (bookmark) => (
                                         <BookmarkCard
@@ -1290,19 +1042,41 @@ export default function HomeScreen({ initialData = null }: { initialData?: AddBo
                     </Pressable>
                 </View>
             ) : activeTab === 'NOTIFICATIONS' ? (
-                <NotificationScreen
-                    notifications={notifications}
-                    onPressNotification={handlePressNotification}
-                    onMarkAllAsRead={handleMarkAllAsRead}
-                />
+                <View style={styles.screen}>
+                    {library.notifications.status === 'loading' ? (
+                        <LoadingState message="Đang tải thông báo…" />
+                    ) : library.notifications.error ? (
+                        <ErrorState
+                            message={library.notifications.error.message}
+                            onRetry={() => void library.actions.load()}
+                        />
+                    ) : (
+                        <NotificationScreen
+                            notifications={notifications}
+                            onPressNotification={handlePressNotification}
+                            onMarkAllAsRead={handleMarkAllAsRead}
+                        />
+                    )}
+                </View>
             ) : (
-                <SettingsScreen
-                    tags={tags}
-                    bookmarks={bookmarks}
-                    onAddTag={handleAddTag}
-                    onRenameTag={handleRenameTag}
-                    onRemoveTag={handleRemoveTag}
-                />
+                <View style={styles.screen}>
+                    {library.tags.status === 'loading' ? (
+                        <LoadingState message="Đang tải thẻ…" />
+                    ) : library.tags.error ? (
+                        <ErrorState
+                            message={library.tags.error.message}
+                            onRetry={() => void library.actions.load()}
+                        />
+                    ) : (
+                        <SettingsScreen
+                            tags={tags}
+                            bookmarks={bookmarks}
+                            onAddTag={handleAddTag}
+                            onRenameTag={handleRenameTag}
+                            onRemoveTag={handleRemoveTag}
+                        />
+                    )}
+                </View>
             )}
 
             {/* Bottom Navigation */}
@@ -1327,9 +1101,7 @@ export default function HomeScreen({ initialData = null }: { initialData?: AddBo
                                 }}
                                 accessibilityLabel={tab.label}
                             >
-                                <View
-                                    style={styles.navIconContainer}
-                                >
+                                <View style={styles.navIconContainer}>
                                     <Feather
                                         name={tab.icon}
                                         size={22}
@@ -1342,16 +1114,8 @@ export default function HomeScreen({ initialData = null }: { initialData?: AddBo
 
                                     {tab.value === 'NOTIFICATIONS' &&
                                         unreadNotificationCount > 0 && (
-                                            <View
-                                                style={
-                                                    styles.notificationBadge
-                                                }
-                                            >
-                                                <Text
-                                                    style={
-                                                        styles.notificationBadgeText
-                                                    }
-                                                >
+                                            <View style={styles.notificationBadge}>
+                                                <Text style={styles.notificationBadgeText}>
                                                     {unreadNotificationCount > 99
                                                         ? '99+'
                                                         : unreadNotificationCount}
@@ -1360,12 +1124,11 @@ export default function HomeScreen({ initialData = null }: { initialData?: AddBo
                                         )}
                                 </View>
 
-                                <Text
-                                    style={[
-                                        styles.navLabel,
-                                        focused &&
-                                            styles.navLabelActive,
-                                    ]}
+                                <Text style={[
+                                    styles.navLabel,
+                                    focused &&
+                                    styles.navLabelActive,
+                                ]}
                                 >
                                     {tab.label}
                                 </Text>
@@ -1400,6 +1163,9 @@ export default function HomeScreen({ initialData = null }: { initialData?: AddBo
                 visible={isAddBookmarkVisible}
                 initialData={addBookmarkInitialData}
                 availableTags={tags}
+                isDataLoading={library.bookmarks.status === 'loading' || library.tags.status === 'loading'}
+                dataError={library.bookmarks.error?.message || library.tags.error?.message}
+                onRetryData={() => void library.actions.load()}
                 onAddTag={handleAddTag}
                 onClose={() =>
                     setIsAddBookmarkVisible(false)

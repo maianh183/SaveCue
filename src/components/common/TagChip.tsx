@@ -25,7 +25,7 @@ type TagChipProps = {
     style?: StyleProp<ViewStyle>;
 };
 
-export default function TagChip ({
+export default function TagChip({
     label,
     selected = false,
     disabled = false,
@@ -34,12 +34,11 @@ export default function TagChip ({
     style,
 }: TagChipProps) {
     return (
-        <View
-            style={[styles.container,
-                selected && styles.selected,
-                disabled && styles.disabled,
-                style,
-            ]}
+        <View style={[styles.container,
+        selected && styles.selected,
+        disabled && styles.disabled,
+            style,
+        ]}
         >
             <Pressable
                 onPress={onPress}
@@ -51,11 +50,10 @@ export default function TagChip ({
                     pressed && styles.pressed,
                 ]}
             >
-                <Text
-                    style={[
-                        styles.label,
-                        selected && styles.selectedLabel,
-                    ]}
+                <Text style={[
+                    styles.label,
+                    selected && styles.selectedLabel,
+                ]}
                 >
                     {label}
                 </Text>
@@ -84,7 +82,7 @@ export default function TagChip ({
     );
 }
 
-const styles = StyleSheet.create ({
+const styles = StyleSheet.create({
     container: {
         flexDirection: 'row',
         alignItems: 'center',

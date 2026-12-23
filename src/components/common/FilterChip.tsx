@@ -49,11 +49,10 @@ export default function FilterChip({
                 style,
             ]}
         >
-            <Text
-                style={[
-                    styles.label,
-                    selected && styles.selectedLabel,
-                ]}
+            <Text style={[
+                styles.label,
+                selected && styles.selectedLabel,
+            ]}
             >
                 {label}
             </Text>

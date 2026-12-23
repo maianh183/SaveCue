@@ -87,9 +87,8 @@ export default function NotificationItem({
         <Pressable
             onPress={() => onPress(notification)}
             accessibilityRole="button"
-            accessibilityLabel={`${notification.title}, ${
-                notification.isRead ? 'Đã đọc' : 'Chưa đọc'
-            }`}
+            accessibilityLabel={`${notification.title}, ${notification.isRead ? 'Đã đọc' : 'Chưa đọc'
+                }`}
             style={({ pressed }) => [
                 styles.container,
                 !notification.isRead && styles.unreadContainer,
@@ -99,7 +98,8 @@ export default function NotificationItem({
             <View style={[
                 styles.iconContainer,
                 !notification.isRead && styles.unreadIconContainer,
-            ]}>
+            ]}
+            >
                 <Feather
                     name={meta.icon}
                     size={20}
@@ -109,7 +109,10 @@ export default function NotificationItem({
 
             <View style={styles.content}>
                 <View style={styles.header}>
-                    <Text style={styles.title} numberOfLines={2}>
+                    <Text
+                        style={styles.title}
+                        numberOfLines={2}
+                    >
                         {notification.title}
                     </Text>
 

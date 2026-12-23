@@ -17,7 +17,7 @@ import { Feather } from '@expo/vector-icons';
 
 import type { BookmarkCardData } from '../components/bookmark/BookmarkCard';
 import ErrorState from '../components/states/ErrorState';
-import { openBookmarkFile } from '../services/bookmarkContent';
+import { assertLocalThumbnailAccessible, openBookmarkFile } from '../services/bookmarkContent';
 
 import {
     colors,
@@ -31,7 +31,7 @@ type BookmarkDetailScreenProps = {
     onBack: () => void;
     onEdit: (id: string) => void;
     onDelete: (id: string) => void;
-    onOpenSource: (id: string) => void;
+    onOpenSource: (id: string) => Promise<void>;
 };
 
 const SOURCE_LABELS = {
@@ -135,7 +135,14 @@ export default function BookmarkDetailScreen({
     onDelete,
     onOpenSource,
 }: BookmarkDetailScreenProps) {
-    const [imageFailed, setImageFailed] = useState(false);
+    const [imageFailed, setImageFailed] = useState(() => {
+        try {
+            assertLocalThumbnailAccessible(bookmark.thumbnailUrl);
+            return false;
+        } catch {
+            return true;
+        }
+    });
     const [showMenu, setShowMenu] = useState(false);
     const [contentError, setContentError] = useState('');
     const contentScroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -159,7 +166,7 @@ export default function BookmarkDetailScreen({
             else await Linking.openURL(bookmark.url);
 
             if (bookmark.status === 'UNREAD') {
-                onOpenSource(bookmark.id);
+                await onOpenSource(bookmark.id);
             }
         } catch (error) {
             setContentError(error instanceof Error ? error.message : 'Đường dẫn hoặc file không còn truy cập được trên thiết bị.');
@@ -280,7 +287,13 @@ export default function BookmarkDetailScreen({
                 contentContainerStyle={styles.content}
                 showsVerticalScrollIndicator={false}
             >
-                {contentError !== '' && <ErrorState title="Không thể mở nội dung" message={contentError} onRetry={() => void handleOpenLink()} />}
+                {contentError !== '' && (
+                    <ErrorState
+                        title="Không thể mở nội dung"
+                        message={contentError}
+                        onRetry={() => void handleOpenLink()}
+                    />
+                )}
                 {/* Bookmark information */}
                 <View style={styles.bookmarkCard}>
                     {/* Thumbnail */}
@@ -314,6 +327,21 @@ export default function BookmarkDetailScreen({
                             </View>
                         )}
                     </View>
+
+                    {imageFailed && (
+                        <ErrorState
+                            title="Không tải được ảnh thu nhỏ"
+                            message="Ảnh đã bị xóa, mất quyền truy cập hoặc không tải được từ URL. Nội dung bookmark vẫn được giữ nguyên."
+                            onRetry={() => {
+                                try {
+                                    assertLocalThumbnailAccessible(bookmark.thumbnailUrl);
+                                    setImageFailed(false);
+                                } catch {
+                                    setImageFailed(true);
+                                }
+                            }}
+                        />
+                    )}
 
                     {/* Titles */}
                     <Text style={styles.title}>
@@ -365,22 +393,20 @@ export default function BookmarkDetailScreen({
                             Trạng thái
                         </Text>
 
-                        <View
-                            style={[
-                                styles.statusBadge,
+                        <View style={[
+                            styles.statusBadge,
+                            {
+                                backgroundColor: currentStatus.background,
+                                borderColor: currentStatus.border,
+                            },
+                        ]}
+                        >
+                            <Text style={[
+                                styles.statusText,
                                 {
-                                    backgroundColor: currentStatus.background,
-                                    borderColor: currentStatus.border,
+                                    color: currentStatus.color,
                                 },
                             ]}
-                        >
-                            <Text
-                                style={[
-                                    styles.statusText,
-                                    {
-                                        color: currentStatus.color,
-                                    },
-                                ]}
                             >
                                 {currentStatus.label}
                             </Text>

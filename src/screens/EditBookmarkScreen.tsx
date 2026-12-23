@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
     View,
@@ -41,7 +41,7 @@ type EditBookmarkScreenProps = {
             status: BookmarkCardData['status'];
             remindAt: number | null;
         }
-    ) => void;
+    ) => Promise<void>;
 };
 
 const STATUS_OPTIONS = [
@@ -74,6 +74,7 @@ export default function EditBookmarkScreen({
     onBack,
     onSave,
 }: EditBookmarkScreenProps) {
+    const savingRef = useRef(false);
     const [alias, setAlias] = useState(bookmark.alias ?? '');
 
     const [selectedTags, setSelectedTags] = useState<string[]>(
@@ -237,6 +238,7 @@ export default function EditBookmarkScreen({
     };
 
     const handleBack = useCallback(() => {
+        if (savingRef.current) return;
         if (!hasUnsavedChanges()) {
             onBack();
             return;
@@ -245,15 +247,23 @@ export default function EditBookmarkScreen({
         setConfirmAction('BACK');
     }, [hasUnsavedChanges, onBack]);
 
-    const handleConfirm = () => {
+    const handleConfirm = async () => {
+        if (savingRef.current) return;
         const action = confirmAction;
 
         setConfirmAction(null);
 
         if (action === 'SAVE' && pendingChanges) {
             Keyboard.dismiss();
-            onSave(bookmark.id, pendingChanges);
-            setPendingChanges(null);
+            savingRef.current = true;
+            try {
+                await onSave(bookmark.id, pendingChanges);
+                setPendingChanges(null);
+            } catch (caught) {
+                Alert.alert('Không thể lưu bookmark', caught instanceof Error ? caught.message : 'Vui lòng thử lại.');
+            } finally {
+                savingRef.current = false;
+            }
             return;
         }
 
@@ -467,7 +477,7 @@ export default function EditBookmarkScreen({
                                                 styles.statusOptionText,
                                                 { color: option.color },
                                                 selected &&
-                                                    styles.statusSelectedText,
+                                                styles.statusSelectedText,
                                             ]}
                                             numberOfLines={1}
                                         >
@@ -534,12 +544,11 @@ export default function EditBookmarkScreen({
                                 checked: reminderEnabled,
                             }}
                         >
-                            <View
-                                style={[
-                                    styles.toggleThumb,
-                                    reminderEnabled &&
-                                        styles.toggleThumbEnabled,
-                                ]}
+                            <View style={[
+                                styles.toggleThumb,
+                                reminderEnabled &&
+                                styles.toggleThumbEnabled,
+                            ]}
                             />
                         </Pressable>
                     </View>
@@ -663,12 +672,11 @@ export default function EditBookmarkScreen({
                                         onPress={() => toggleTag(tag)}
                                         style={styles.tagModalOption}
                                     >
-                                        <Text
-                                            style={[
-                                                styles.tagModalOptionText,
-                                                selected &&
-                                                    styles.tagModalOptionSelected,
-                                            ]}
+                                        <Text style={[
+                                            styles.tagModalOptionText,
+                                            selected &&
+                                            styles.tagModalOptionSelected,
+                                        ]}
                                         >
                                             {tag}
                                         </Text>

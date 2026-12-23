@@ -20,7 +20,7 @@ type ButtonProps = {
     style?: ViewStyle;
 };
 
-export default function Button ({
+export default function Button({
     title,
     onPress,
     variant = 'primary',
@@ -31,7 +31,7 @@ export default function Button ({
         <Pressable
             onPress={onPress}
             disabled={disabled}
-            style={({pressed}) => [
+            style={({ pressed }) => [
                 styles.base,
                 styles[variant],
                 disabled && styles.disabled,
@@ -39,11 +39,10 @@ export default function Button ({
                 style,
             ]}
         >
-            <Text
-                style={[
-                    styles.text,
-                    variant === 'secondary' && styles.secondaryText,
-                ]}
+            <Text style={[
+                styles.text,
+                variant === 'secondary' && styles.secondaryText,
+            ]}
             >
                 {title}
             </Text>

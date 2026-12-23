@@ -9,6 +9,8 @@
   ],
   "exclude": [
     "node_modules",
+    "SaveCue-Android-main",
+    "SaveCue-feature-metadata-api-ci",
     "src/screens/ComponentShowcase.tsx"
   ]
 }

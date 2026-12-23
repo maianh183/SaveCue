@@ -40,3 +40,8 @@ export async function openBookmarkFile(file: BookmarkFile): Promise<void> {
         await new File(file.uri).preview({ mimeType: file.mimeType, title: file.name });
     }
 }
+
+export function assertLocalThumbnailAccessible(uri: string | null): void {
+    if (!uri || !/^(file|content):/i.test(uri)) return;
+    assertBookmarkFileAccessible({ uri, name: 'Ảnh thu nhỏ', mimeType: 'image/*', kind: 'IMAGE' });
+}

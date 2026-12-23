@@ -76,14 +76,16 @@ export default function ComponentShowcase() {
     ];
 
     return (
-        <KeyboardAwareScreen
-            contentContainerStyle={styles.container}
-        >
-            <Text style={styles.title}>Component Showcase</Text>
+        <KeyboardAwareScreen contentContainerStyle={styles.container}>
+            <Text style={styles.title}>
+                Component Showcase
+            </Text>
 
             {/* Interaction result */}
             <View style={styles.result}>
-                <Text style={styles.body}>{message}</Text>
+                <Text style={styles.body}>
+                    {message}
+                </Text>
             </View>
 
             {/* Button */}
@@ -162,7 +164,9 @@ export default function ComponentShowcase() {
             </View>
 
             {/* TextInput */}
-            <Text style={styles.sectionTitle}>3. TextInput</Text>
+            <Text style={styles.sectionTitle}>
+                3. TextInput
+            </Text>
 
             <View style={styles.section}>
                 <TextInput
@@ -197,7 +201,9 @@ export default function ComponentShowcase() {
             </View>
 
             {/* SearchBar */}
-            <Text style={styles.sectionTitle}>4. SearchBar</Text>
+            <Text style={styles.sectionTitle}>
+                4. SearchBar
+            </Text>
 
             <View style={styles.section}>
                 <SearchBar
@@ -364,7 +370,7 @@ export default function ComponentShowcase() {
                     <TagChip
                         label="A very Loooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooong title for testing"
                         selected
-                        onRemove={() => 
+                        onRemove={() =>
                             setMessage('Long tag remove pressed')
                         }
                     />
@@ -381,7 +387,7 @@ export default function ComponentShowcase() {
                         onPress={() =>
                             setMessage('Disabled tag pressed')
                         }
-                        onRemove={() => 
+                        onRemove={() =>
                             setMessage('Disabled remove pressed')
                         }
                     />
@@ -449,8 +455,8 @@ export default function ComponentShowcase() {
                         }
                     />
                 ))}
-            </View>            
-            
+            </View>
+
         </KeyboardAwareScreen>
     );
 }

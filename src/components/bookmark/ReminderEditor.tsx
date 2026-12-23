@@ -27,7 +27,10 @@ export default function ReminderEditor({ initialDate, initialTime, displayTitle,
     useEffect(() => {
         const show = Keyboard.addListener('keyboardDidShow', () => setKeyboardVisible(true));
         const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardVisible(false));
-        return () => { show.remove(); hide.remove(); };
+        return () => {
+            show.remove();
+            hide.remove();
+        };
     }, []);
 
     const closeReminderModal = () => {
@@ -70,8 +73,14 @@ export default function ReminderEditor({ initialDate, initialTime, displayTitle,
         setPickerMode(null);
     };
 
-    const openDatePicker = () => { Keyboard.dismiss(); setPickerMode('date'); };
-    const openTimePicker = () => { Keyboard.dismiss(); setPickerMode('time'); };
+    const openDatePicker = () => {
+        Keyboard.dismiss();
+        setPickerMode('date');
+    };
+    const openTimePicker = () => {
+        Keyboard.dismiss();
+        setPickerMode('time');
+    };
 
     return (
         <>
@@ -92,11 +101,10 @@ export default function ReminderEditor({ initialDate, initialTime, displayTitle,
                         onPress={requestCloseReminderModal}
                     />
 
-                    <View
-                        style={[
-                            styles.reminderSheet,
-                            { paddingBottom: Math.max(insets.bottom, spacing.lg) },
-                        ]}
+                    <View style={[
+                        styles.reminderSheet,
+                        { paddingBottom: Math.max(insets.bottom, spacing.lg) },
+                    ]}
                     >
                         <View style={styles.sheetHandle} />
 
@@ -145,11 +153,10 @@ export default function ReminderEditor({ initialDate, initialTime, displayTitle,
                             </View>
 
                             <View style={[styles.toggle, styles.toggleEnabled]}>
-                                <View
-                                    style={[
-                                        styles.toggleThumb,
-                                        styles.toggleThumbEnabled,
-                                    ]}
+                                <View style={[
+                                    styles.toggleThumb,
+                                    styles.toggleThumbEnabled,
+                                ]}
                                 />
                             </View>
                         </View>

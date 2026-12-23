@@ -10,12 +10,10 @@ import {
 } from 'react-native';
 
 import { Feather } from '@expo/vector-icons';
-import type { BookmarkFile, BookmarkSource } from '../../types/bookmark';
+import type { BookmarkRecord } from '../../types/bookmark';
 
 import TagChip from '../common/TagChip';
-import StatusBadge, {
-    type BookmarkStatus,
-} from '../common/StatusBadge';
+import StatusBadge from '../common/StatusBadge';
 
 import {
     colors,
@@ -24,19 +22,7 @@ import {
     typography,
 } from '../../theme';
 
-export type BookmarkCardData = {
-    id: string;
-    url: string;
-    title: string | null;
-    alias: string | null;
-    thumbnailUrl: string | null;
-    source: BookmarkSource;
-    file?: BookmarkFile;
-    status: BookmarkStatus;
-    remindAt: number | null;
-    tags: string[];
-    createdAt: number;
-};
+export type BookmarkCardData = BookmarkRecord;
 
 type BookmarkCardProps = {
     bookmark: BookmarkCardData;
@@ -131,7 +117,7 @@ export default function BookmarkCard({
 
     const originalTitle =
         bookmark.alias?.trim() &&
-        bookmark.title?.trim()
+            bookmark.title?.trim()
             ? bookmark.title.trim()
             : null;
 

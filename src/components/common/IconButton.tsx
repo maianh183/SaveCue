@@ -17,7 +17,7 @@ type IconButtonProps = {
     style?: ViewStyle;
 };
 
-export default function IconButton ({
+export default function IconButton({
     name,
     onPress,
     accessibilityLabel,
@@ -33,7 +33,7 @@ export default function IconButton ({
             accessibilityRole="Button"
             accessibilityLabel={accessibilityLabel}
             accessibilityState={{ disabled }}
-            style={({ pressed}) => [
+            style={({ pressed }) => [
                 styles.base,
                 pressed && !disabled && styles.pressed,
                 disabled && styles.disabled,
@@ -48,7 +48,7 @@ export default function IconButton ({
     );
 }
 
-const styles = StyleSheet.create ({
+const styles = StyleSheet.create({
     base: {
         width: 48,
         height: 48,
