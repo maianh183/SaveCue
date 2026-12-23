@@ -996,6 +996,7 @@ export default function HomeScreen({ initialData = null }: { initialData?: AddBo
                                             onPressStatus={
                                                 handlePressStatus
                                             }
+                                            onOpenSource={handleOpenBookmarkSource}
                                         />
                                     )
                                 )

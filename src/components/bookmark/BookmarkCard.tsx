@@ -16,7 +16,7 @@ import type { BookmarkRecord } from '../../types/bookmark';
 
 import TagChip from '../common/TagChip';
 import StatusBadge from '../common/StatusBadge';
-import openBookmarkFile from '../../services/bookmarkContent';
+import { openBookmarkFile } from '../../services/bookmarkContent';
 
 import {
     colors,
