@@ -34,6 +34,17 @@ Run lint and typecheck before declaring any task done.
 Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
 Docs: https://docs.expo.dev/eas/index.md
 
+## JSX / TSX Formatting (Mandatory)
+
+- Apply these rules to every `.tsx` and `.jsx` source file, including new, edited, and refactored code. Keep the entire file consistent when editing it.
+- Use 4 spaces for each JSX indentation level.
+- With one JSX attribute, keep the attribute on the opening-tag line. With two or more attributes, place every attribute on its own line below the tag name.
+- Put children/content below the opening tag and the closing tag on its own line. Never place multiple JSX components on the same line.
+- A self-closing tag with one simple attribute may stay on one line. A self-closing tag with multiple attributes must use one line per attribute and a separate closing `/>` line.
+- Expand long expressions and callbacks across multiple lines; do not compress multiple statements into one line.
+- Formatting must not change component logic, props, state, rendered text, or behavior.
+- Before finishing, check for single-line multi-attribute tags and run `npx tsc --noEmit` (or `bunx` when applicable), as well as lint.
+
 ## Rules
 
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.

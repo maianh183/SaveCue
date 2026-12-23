@@ -15,7 +15,7 @@ type TextInputProps = RNTextInputProps & {
     error?: string;
 };
 
-export default function TextInput ({
+export default function TextInput({
     label,
     error,
     editable = true,
@@ -29,7 +29,9 @@ export default function TextInput ({
     return (
         <View style={styles.container}>
             {label && (
-                <Text style={styles.label}>{label}</Text>
+                <Text style={styles.label}>
+                    {label}
+                </Text>
             )}
 
             <RNTextInput
@@ -54,13 +56,15 @@ export default function TextInput ({
             />
 
             {error && (
-                <Text style={styles.errorText}>{error}</Text>
+                <Text style={styles.errorText}>
+                    {error}
+                </Text>
             )}
         </View>
     );
 }
 
-const styles = StyleSheet.create ({
+const styles = StyleSheet.create({
     container: {
         gap: spacing.sm,
     },

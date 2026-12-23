@@ -1,0 +1,32 @@
+/* Hallmark · checked: 2026-10-30 · genre: modern-minimal · scope: app · built: reference archive · redesign: polish · v2.0.0 */
+:root {
+  --color-paper: #ffffff;
+  --color-ground: #f7f8fb;
+  --color-ink: #232c3b;
+  --color-muted: #5d6679;
+  --color-rule: #dfe2ea;
+  --color-control: #7c8496;
+  --color-accent: #5142df;
+  --color-accent-hover: #4335c7;
+  --color-accent-ink: #ffffff;
+  --color-selected: #efedff;
+  --color-danger: #b52b39;
+  --color-danger-soft: #fff1f2;
+  --color-success: #267246;
+  --color-pending: #985009;
+  --color-code: #426c87;
+  --color-disabled: #e8eaf0;
+  --color-scrim: #232c3b66;
+  --color-clear: transparent;
+  --font-body: 'Segoe UI', Arial, sans-serif;
+  --space-0: 0;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --radius-control: 8px;
+  --radius-panel: 12px;
+  --radius-sheet: 20px;
+}

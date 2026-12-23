@@ -1,0 +1,74 @@
+[
+  {
+    "id": "home",
+    "title": "Trang chủ"
+  },
+  {
+    "id": "share",
+    "title": "Lưu nhanh từ chia sẻ"
+  },
+  {
+    "id": "notifications",
+    "title": "Thông báo"
+  },
+  {
+    "id": "edit",
+    "title": "Chỉnh sửa bookmark"
+  },
+  {
+    "id": "settings",
+    "title": "Cài đặt"
+  },
+  {
+    "id": "reminder",
+    "title": "Đặt nhắc riêng"
+  },
+  {
+    "id": "detail",
+    "title": "Chi tiết bookmark"
+  },
+  {
+    "id": "automatic",
+    "title": "Nhắc tự động"
+  },
+  {
+    "id": "add",
+    "title": "Thêm bookmark"
+  },
+  {
+    "id": "search",
+    "title": "Tìm kiếm & lọc"
+  },
+  {
+    "id": "tags",
+    "title": "Quản lý thẻ"
+  },
+  {
+    "id": "schedule",
+    "title": "Nhắc riêng theo lịch"
+  },
+  {
+    "id": "reminder-error",
+    "title": "Nhắc riêng: ngày đã qua"
+  },
+  {
+    "id": "reminder-off",
+    "title": "Nhắc riêng: đã tắt"
+  },
+  {
+    "id": "delete",
+    "title": "Xác nhận xóa bookmark"
+  },
+  {
+    "id": "automatic-off",
+    "title": "Nhắc tự động: đã tắt"
+  },
+  {
+    "id": "share-success",
+    "title": "Chia sẻ: đã lưu"
+  },
+  {
+    "id": "search-empty",
+    "title": "Tìm kiếm: không có kết quả"
+  }
+]

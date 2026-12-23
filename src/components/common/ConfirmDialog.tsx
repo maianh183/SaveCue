@@ -70,7 +70,7 @@ export default function ConfirmDialog({
                             onPress={onConfirm}
                             style={({ pressed }) => [
                                 styles.button,
-                                destructive 
+                                destructive
                                     ? styles.destructiveButton
                                     : styles.confirmButton,
                                 pressed && styles.pressed,
@@ -87,7 +87,7 @@ export default function ConfirmDialog({
     );
 }
 
-const styles=StyleSheet.create({
+const styles = StyleSheet.create({
     overlay: {
         flex: 1,
         backgroundColor: 'rgba(0, 0, 0, 0.45)',

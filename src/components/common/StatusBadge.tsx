@@ -11,16 +11,14 @@ import {
     typography,
 } from '../../theme'
 
-export type BookmarkStatus = 
-    | 'UNREAD'
-    | 'IN_PROGRESS'
-    | 'DONE';
+import type { BookmarkStatus } from '../../types/bookmark';
+export type { BookmarkStatus } from '../../types/bookmark';
 
 type StatusBadgeProps = {
     status: BookmarkStatus;
 }
 
-const STATUS_CONFIG = {
+export const STATUS_CONFIG = {
     UNREAD: {
         label: 'Chưa xem',
         backgroundColor: colors.surface,
@@ -32,7 +30,7 @@ const STATUS_CONFIG = {
         label: 'Đang xem',
         backgroundColor: colors.primarySelected,
         textColor: colors.primary,
-        borderColor: colors.primary,
+        borderColor: colors.primarySelected,
     },
 
     DONE: {
@@ -49,20 +47,18 @@ export default function StatusBadge({
     const config = STATUS_CONFIG[status];
 
     return (
-        <View
-            style={[
-                styles.container,
-                {
-                    backgroundColor: config.backgroundColor,
-                    borderColor: config.borderColor,
-                },
-            ]}
+        <View style={[
+            styles.container,
+            {
+                backgroundColor: config.backgroundColor,
+                borderColor: config.borderColor,
+            },
+        ]}
         >
-            <Text
-                style={[
-                    styles.label,
-                    {color: config.textColor}
-                ]}
+            <Text style={[
+                styles.label,
+                { color: config.textColor }
+            ]}
             >
                 {config.label}
             </Text>
@@ -76,7 +72,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         paddingHorizontal: spacing.sm,
-        paddingVertical: spacing.xs,
+        paddingVertical: 1,
         borderWidth: 1,
         borderRadius: radius.sm,
     },

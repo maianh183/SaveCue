@@ -30,11 +30,10 @@ export default function SearchBar({
     const [focused, setFocused] = useState(false);
 
     return (
-        <View
-            style={[
-                styles.container,
-                focused && styles.focused,
-            ]}
+        <View style={[
+            styles.container,
+            focused && styles.focused,
+        ]}
         >
             <Feather
                 name="search"
